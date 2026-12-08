@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- the page loads nothing from anywhere; this makes the browser enforce that -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Morse Tree Trainer</title>
 <meta name="claude:search" content="An interactive Morse code trainer drawn as a black circuit board with a binary tree of letters. Hold a key for dots and dashes and green LEDs light the path through the tree until the letter is decoded and written out. Tap any letter to hear and see its code. Like a Morse code keychain or decision-tree cheat sheet.">
 <style>
@@ -19,6 +22,9 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next","Montserrat","Segoe UI",system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--ledInk);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+footer{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) 32px;color:var(--soft);font-size:14px}
+footer a{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -33,6 +39,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp
 .edge{stroke:#e6e1d3;stroke-width:3.5;transition:stroke .08s}
 .edge.on{stroke:var(--led)}
 .n{cursor:pointer;outline:none}
+.n .hit{fill:transparent}
 .n .shape{fill:#3b413d;stroke:#e6e1d3;stroke-width:3;transition:fill .08s}
 .n.on .shape{fill:var(--led);filter:url(#glow)}
 .n.bad .shape{fill:#ff5a4d}
@@ -48,13 +55,13 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp
   <p>Hold the key. A short press is a dot and lights the path right and down; a long press is a dash and goes left. Let go for a moment and the letter gets written down. Tap any letter on the board to hear its code.</p>
 </header>
 <main>
-  <svg id="board" viewBox="0 0 600 620" role="img" aria-label="Morse code tree board. Dots branch right from the antenna, dashes branch left.">
+  <svg id="board" viewBox="0 0 600 620" role="group" aria-label="Morse code tree. Dots branch right from the antenna, dashes branch left. Each letter is a button that plays its code.">
     <defs>
       <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     </defs>
     <rect x="6" y="6" width="588" height="608" rx="26" fill="#121513" stroke="#b8b2a2" stroke-width="6"/>
     <circle cx="556" cy="44" r="16" fill="var(--bg)" stroke="#b8b2a2" stroke-width="5"/>
-    <text class="silk" x="300" y="60" text-anchor="middle">MORSE TREE</text>
+    <text class="silk" x="300" y="60" text-anchor="middle" aria-hidden="true">MORSE TREE</text>
     <g id="tree"></g>
   </svg>
 
@@ -67,7 +74,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp
   #code{font-size:30px;line-height:1;height:34px;color:var(--led);letter-spacing:.15em;font-weight:700}
   #status{min-height:1.5em;color:var(--soft);margin:0}
   #status.err{color:light-dark(#b3261e,#ff8a80)}
-  #key{height:140px;border-radius:18px;border:3px solid #b8b2a2;background:#2a302c;color:#e6e1d3;font-size:20px;font-weight:600;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:inset 0 -8px 0 rgba(0,0,0,.35)}
+  #key{height:140px;border-radius:18px;border:3px solid #b8b2a2;background:#2a302c;color:#e6e1d3;font-size:20px;font-weight:600;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 -8px 0 rgba(0,0,0,.35)}
   #key:hover{background:#333a35}
   #key.down{background:#1d221f;box-shadow:inset 0 4px 0 rgba(0,0,0,.4);color:var(--led)}
   .row{display:flex;flex-wrap:wrap;gap:10px}
@@ -85,10 +92,10 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp
     <div class="readout">
       <small>Decoded</small>
       <output id="out" class="empty" aria-live="polite">Your letters show up here</output>
-      <div id="code" aria-live="off"></div>
+      <div id="code" aria-hidden="true"></div>
     </div>
     <p id="status" role="status"></p>
-    <button id="key" aria-label="Morse key. Hold for a dash, tap for a dot.">Hold to key</button>
+    <button id="key" aria-describedby="keyhelp">Hold to key</button>
     <div class="row">
       <button id="del">Delete last letter</button>
       <button id="space">Add a space</button>
@@ -99,9 +106,12 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp
       <input id="speed" type="range" min="120" max="500" step="10" value="220">
       <label for="mute"><span>Sound (600 Hz tone)</span><input id="mute" type="checkbox" checked></label>
     </div>
-    <p class="keys">Keyboard: <kbd>Space</kbd> is the key, <kbd>&rarr;</kbd> or <kbd>.</kbd> adds a dot, <kbd>&larr;</kbd> or <kbd>-</kbd> adds a dash, <kbd>Backspace</kbd> deletes.</p>
+    <p class="keys" id="keyhelp">Keyboard: <kbd>Space</kbd> is the key, <kbd>&rarr;</kbd> or <kbd>.</kbd> adds a dot, <kbd>&larr;</kbd> or <kbd>-</kbd> adds a dash, <kbd>Backspace</kbd> deletes.</p>
   </section>
 </main>
+<footer>
+  <p>Nothing you type leaves your device. <a href="privacy.html">Privacy policy</a> · <a href="https://github.com/aerocreative/morsetool">Source on GitHub</a></p>
+</footer>
 
 <script>
 {
@@ -118,6 +128,7 @@ for(const [l,c,r] of LAYOUT){BY_CODE[MORSE[l]]=l;POS[MORSE[l]]=[px(c),py(r)];}
 console.assert(LAYOUT.length===26&&LAYOUT.every(([l])=>POS[MORSE[l].slice(0,-1)]),'Morse tree layout broken');
 
 const $=id=>document.getElementById(id);
+const words=c=>c.replace(/\./g,'dot ').replace(/-/g,'dash ').trim();
 const tree=$('tree');
 let svg='';
 for(const [l] of LAYOUT){const c=MORSE[l],[x1,y1]=POS[c.slice(0,-1)],[x2,y2]=POS[c];svg+=`<line class="edge" data-c="${c}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;}
@@ -132,7 +143,8 @@ for(const [l,,,side] of LAYOUT){
          :`<rect class="shape" x="${x-11}" y="${y-22}" width="22" height="44" rx="3"/>`;
   let [dx,dy,anc]=OFF[side];
   if(!dot&&!flat&&(side==='l'||side==='r'))dx+=dx>0?-6:6;
-  svg+=`<g class="n" data-c="${c}" tabindex="0" role="button" aria-label="Play ${l}, ${c.replace(/\./g,'dot ').replace(/-/g,'dash ').trim()}">${shape}<text class="lbl" x="${x+dx}" y="${y+dy}" text-anchor="${anc}">${l}</text></g>`;
+  // invisible 30px-radius hit area so letters are easy to tap on a phone
+  svg+=`<g class="n" data-c="${c}" tabindex="0" role="button" aria-label="Play ${l}, ${words(c)}"><circle class="hit" cx="${x}" cy="${y}" r="30"/>${shape}<text class="lbl" x="${x+dx}" y="${y+dy}" text-anchor="${anc}">${l}</text></g>`;
 }
 tree.innerHTML=svg;
 
@@ -145,7 +157,7 @@ function light(code,bad){
 
 // settings, remembered per browser when storage is allowed
 let dashMs=220, sound=true;
-try{const s=JSON.parse(localStorage.getItem('morseTree')||'{}');if(s.dashMs)dashMs=s.dashMs;if(s.sound===false)sound=false;}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('morseTree')||'{}');const d=Number(s.dashMs);if(d>=120&&d<=500)dashMs=d;if(s.sound===false)sound=false;}catch(e){}
 const save=()=>{try{localStorage.setItem('morseTree',JSON.stringify({dashMs,sound}))}catch(e){}};
 $('speed').value=dashMs;$('speedV').textContent=dashMs+' ms';$('mute').checked=sound;
 $('speed').oninput=e=>{dashMs=+e.target.value;$('speedV').textContent=dashMs+' ms';save();};
@@ -175,7 +187,11 @@ function render(){
   out.textContent=text||'Your letters show up here';
   codeEl.textContent=pretty(code);
 }
-function say(msg,err){status.textContent=msg;status.classList.toggle('err',!!err);}
+// symbols on screen, words for screen readers ("•–•" reads badly aloud)
+function say(msg,err,c){
+  status.textContent=msg;status.classList.toggle('err',!!err);
+  if(c){const v=document.createElement('span'),s=document.createElement('span');v.setAttribute('aria-hidden','true');v.textContent=' '+pretty(c);s.className='sr';s.textContent=' '+words(c);status.append(v,s);}
+}
 function addSym(s){
   if(playing)return;
   clearTimeout(letterT);clearTimeout(wordT);
@@ -188,16 +204,29 @@ function addSym(s){
 function commit(){
   if(!code)return;
   const l=BY_CODE[code];
-  if(l){text+=l;say(`${l} is ${pretty(code)}`);}
-  else{text+='?';say(`${pretty(code)} isn't a letter. Try again.`,true);}
+  if(l){text+=l;say(`${l} is`,false,code);}
+  else{text+='?';say(`Not a letter, try again:`,true,code);}
   code='';render();
   setTimeout(()=>{if(!code&&!playing)light('')},450);
   wordT=setTimeout(()=>{if(text&&!text.endsWith(' ')){text+=' ';render();}},dashMs*5);
 }
-function press(){if(down||playing)return;down=true;t0=performance.now();clearTimeout(letterT);clearTimeout(wordT);key.classList.add('down');toneOn();}
-function release(){if(!down)return;down=false;key.classList.remove('down');toneOff();addSym(performance.now()-t0<dashMs?'.':'-');}
+// some browsers split one long hold into release+press pairs (iOS long-press gestures,
+// key auto-repeat on some systems); a re-press within 60 ms continues the same hold
+let pend=null;
+function press(){
+  if(down||playing)return;
+  down=true;key.classList.add('down');toneOn();
+  if(pend){clearTimeout(pend);pend=null;return;}
+  t0=performance.now();clearTimeout(letterT);clearTimeout(wordT);
+}
+function release(){
+  if(!down)return;
+  down=false;key.classList.remove('down');toneOff();
+  const held=performance.now()-t0;
+  pend=setTimeout(()=>{pend=null;addSym(held<dashMs?'.':'-');},60);
+}
 
-key.addEventListener('pointerdown',e=>{e.preventDefault();key.setPointerCapture(e.pointerId);press();});
+key.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();key.setPointerCapture(e.pointerId);press();});
 key.addEventListener('pointerup',release);
 key.addEventListener('pointercancel',release);
 key.addEventListener('contextmenu',e=>e.preventDefault());
@@ -215,7 +244,7 @@ window.addEventListener('blur',release);
 
 function del(){
   if(code){code='';light('');clearTimeout(letterT);render();return;}
-  text=text.replace(/ ?.$/,'');render();say('');
+  text=text.slice(0,-1);render();say('');
 }
 $('del').onclick=del;
 $('space').onclick=()=>{if(text&&!text.endsWith(' ')){text+=' ';render();}};
@@ -231,14 +260,14 @@ async function play(c){
     light(c.slice(0,i));codeEl.textContent=pretty(c.slice(0,i));
     toneOn();await sleep(c[i-1]==='.'?u:u*3);toneOff();await sleep(u);
   }
-  say(`${BY_CODE[c]} is ${pretty(c)}`);
+  say(`${BY_CODE[c]} is`,false,c);
   await sleep(700);light('');codeEl.textContent='';playing=false;
 }
 tree.addEventListener('click',e=>{const n=e.target.closest('.n');if(n)play(n.dataset.c);});
 tree.addEventListener('keydown',e=>{const n=e.target.closest('.n');if(n&&e.code==='Space'){e.stopPropagation();e.preventDefault();play(n.dataset.c);}},true);
 
 // open mid-use so the board shows a lit path
-render();light('.-.');codeEl.textContent=pretty('.-.');say('Example: R is •–•. Hold the key to start.');
+render();light('.-.');codeEl.textContent=pretty('.-.');say('Hold the key to start. Example: R is',false,'.-.');
 setTimeout(()=>{if(!code&&!playing){light('');codeEl.textContent='';}},2200);
 }
 </script>

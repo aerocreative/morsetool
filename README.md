@@ -7,3 +7,5 @@ Try it: https://aerocreative.github.io/morsetool/
 It's one HTML file with no external scripts, fonts or network calls. Download `index.html` and double-click it to use it offline.
 
 Keyboard: Space is the key, Right arrow or `.` adds a dot, Left arrow or `-` adds a dash, Backspace deletes.
+
+Privacy: the page collects nothing. See [privacy.html](privacy.html).
