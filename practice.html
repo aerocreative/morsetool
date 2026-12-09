@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Morse practice</title>
+<meta name="description" content="Practice Morse code with common words from open typing practice word lists. Show or hide the letter tree guide.">
+<meta name="claude:search" content="A Morse code practice page. A word or group of words appears and you key it one letter at a time with a hold-to-key button; each correct letter turns green and an accuracy score keeps count. A letter-tree guide can be shown or hidden. Words come from Monkeytype's open word lists in several languages. Like a typing tutor for Morse.">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-title="pTitle">
+<header>
+  <div>
+    <h1 data-t="pTitle">Morse practice</h1>
+    <p data-t="pIntro">Key the word shown, one letter at a time. The words come from the open word lists of Monkeytype, a typing practice site.</p>
+  </div>
+  <label class="lang" for="lang"><span data-t="lang">Language</span><select id="lang"></select></label>
+</header>
+<noscript><p class="cta">This page needs JavaScript turned on.</p></noscript>
+<main>
+  <section class="panel" data-ta="panel" aria-label="Key and decoded text">
+    <div class="target">
+      <span class="cap" data-t="target">Key this</span>
+      <div id="word" aria-hidden="true"></div>
+      <div id="code" aria-hidden="true"></div>
+    </div>
+    <p id="status" role="status"></p>
+    <p id="hint"></p>
+    <div class="row">
+      <button id="skip" type="button" data-t="skip">Skip</button>
+    </div>
+    <button id="key" type="button" aria-describedby="keyhelp" data-t="key">Hold to key</button>
+    <div class="row">
+      <button id="dotB" type="button"><span aria-hidden="true">• </span><span data-t="dot">dot</span></button>
+      <button id="dashB" type="button"><span aria-hidden="true">– </span><span data-t="dash">dash</span></button>
+      <button id="endB" type="button" data-t="finish" hidden>End letter</button>
+    </div>
+    <p id="score"></p>
+    <p class="note" id="note" hidden></p>
+  </section>
+
+  <svg id="board" viewBox="0 0 600 620" role="group" data-ta="board" aria-label="Morse code tree">
+    <defs>
+      <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <rect x="6" y="6" width="588" height="608" rx="26" fill="#121513" stroke="#b8b2a2" stroke-width="6"/>
+    <circle cx="556" cy="44" r="16" fill="var(--bg)" stroke="#b8b2a2" stroke-width="5"/>
+    <text class="silk" x="300" y="60" text-anchor="middle" aria-hidden="true">MORSE TREE</text>
+    <g id="tree"></g>
+  </svg>
+</main>
+<section class="settings" data-ta="settings" aria-label="Settings">
+    <div class="set">
+      <label for="guide"><span data-t="showGuide">Show the guide</span><input id="guide" type="checkbox" checked aria-controls="board hint"></label>
+      <fieldset class="modes">
+        <legend data-t="mode">Practice</legend>
+        <label for="mW"><span data-t="mWords">Single words</span><input id="mW" type="radio" name="mode" value="w"></label>
+        <label for="mP"><span data-t="mPhrases">Word groups</span><input id="mP" type="radio" name="mode" value="p"></label>
+      </fieldset>
+      <label for="speed"><span data-t="speed">Dash when held longer than</span><b id="speedV">220 ms</b></label>
+      <input id="speed" type="range" min="120" max="500" step="10" value="220">
+      <label for="sound"><span data-t="sound">Sound (600 Hz tone)</span><input id="sound" type="checkbox" checked></label>
+      <label for="shortcuts"><span data-t="shortcuts">Keyboard shortcuts</span><input id="shortcuts" type="checkbox" checked></label>
+      <label for="manual"><span data-t="manual">Wait for me to end each letter</span><input id="manual" type="checkbox"></label>
+    </div>
+    <ul class="keys" id="keyhelp">
+      <li><span data-t="kbd">Keyboard</span>:</li>
+      <li><kbd data-t="kSpace">Space</kbd> <span data-t="kKey">Morse key</span></li>
+      <li><kbd>→</kbd> <span data-t="or">or</span> <kbd>.</kbd> <span data-t="dot">dot</span></li>
+      <li><kbd>←</kbd> <span data-t="or">or</span> <kbd>-</kbd> <span data-t="dash">dash</span></li>
+      <li><kbd>Enter</kbd> <span data-t="finish">End letter</span></li>
+    </ul>
+</section>
+<nav class="cta" aria-label="Trainer"><a class="btn" href="./" data-t="back">Back to the trainer</a></nav>
+<footer>
+  <ul>
+    <li><a href="https://github.com/monkeytypegame/monkeytype" data-t="credit">Word lists from Monkeytype (GPL-3.0)</a></li>
+    <li><a href="privacy.html" data-t="privacy">Privacy policy</a></li>
+    <li><a href="accessibility.html" data-t="a11y">Accessibility</a></li>
+    <li><a href="https://github.com/aerocreative/morsetool" data-t="source">Source on GitHub</a></li>
+  </ul>
+</footer>
+<script src="i18n.js"></script>
+<script src="words.js"></script>
+<script src="morse.js"></script>
+<script src="practice.js"></script>
+</body>
+</html>
