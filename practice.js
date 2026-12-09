@@ -1,12 +1,10 @@
 // Practice page: key the shown word letter by letter, with the tree guide shown or hidden.
 {
 const M=Morse, $=id=>document.getElementById(id), W=window.MORSE_WORDS;
-const LATIN=['en','es','fr','de','pt'];  // languages whose words fit the A-Z board
-let target='', pos=0, doneN=0, tries=0, hits=0, next, lastList=null;
+let target='', pos=0, doneN=0, tries=0, hits=0, next;
 
-const list=()=>W[LATIN.includes(M.S.lang)?M.S.lang:'en'];
 function pick(){
-  const w=list(), n=M.S.mode==='p'?3:1, out=[];
+  const w=W, n=M.S.mode==='p'?3:1, out=[];
   while(out.length<n){const x=w[Math.floor(Math.random()*w.length)];if(!out.includes(x))out.push(x);}
   return out.join(' ').toUpperCase();
 }
@@ -42,12 +40,7 @@ M.onLetter=(l,c)=>{
   }else M.say(l?M.t('wrong',{l}):M.t('bad'),true,c);
   score();
 };
-M.onLang=()=>{
-  const note=$('note');
-  note.hidden=LATIN.includes(M.S.lang);note.textContent=M.t('latinNote');
-  if(list()!==lastList){lastList=list();newWord();}else{renderWord();M.say(M.t('target')+': '+target);}
-  score();
-};
+M.onStart=newWord;
 
 // guide on/off: hides the board and the next-letter hint
 const g=$('guide');

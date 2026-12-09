@@ -4,11 +4,7 @@ A Morse code trainer laid out as a binary tree. Hold the key: a short press is a
 
 Try it: https://aerocreative.github.io/morsetool/
 
-The practice page (https://aerocreative.github.io/morsetool/practice.html) shows common words from Monkeytype's open word lists for you to key letter by letter. You can show or hide the tree as a guide.
-
-## Languages
-
-English, Español, Français, Deutsch, Português, Русский, 中文（简体）, 日本語, हिन्दी and العربية. The page picks your browser's language and you can switch at the top. The board itself covers the Latin letters A to Z.
+The practice page (https://aerocreative.github.io/morsetool/practice.html), linked from the Practice button, shows common English words from Monkeytype's open word list for you to key letter by letter. You can show or hide the tree as a guide.
 
 ## Keyboard
 

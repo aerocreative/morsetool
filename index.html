@@ -8,20 +8,20 @@
 <meta name="referrer" content="no-referrer">
 <title>Morse tree trainer</title>
 <meta name="description" content="Learn Morse code on a letter tree that lights up as you key. Free, works offline, collects no data.">
-<meta name="claude:search" content="An interactive Morse code trainer drawn as a black circuit board with a binary tree of letters. Hold a key for dots and dashes; dots light green and dashes light red along the path until the letter is decoded. Tap any letter to hear its code. Available in ten languages, with a practice page of real words. Like a Morse code keychain or decision-tree cheat sheet.">
+<meta name="claude:search" content="An interactive Morse code trainer drawn as a black circuit board with a binary tree of letters. Hold a key for dots and dashes; dots light green and dashes light red along the path until the letter is decoded. Tap any letter to hear its code. Includes a practice page of real words. Like a Morse code keychain or decision-tree cheat sheet.">
 <link rel="stylesheet" href="app.css">
 </head>
-<body data-title="title">
+<body>
 <header>
   <div>
-    <h1 data-t="title">Morse tree trainer</h1>
-    <p data-t="intro">Hold the key. A short press is a dot and lights green. A long press is a dash and lights red. Let go for a moment and the letter gets written down. Tap any letter on the board to hear its code.</p>
+    <h1>Morse tree trainer</h1>
+    <p>Hold the key. A short press is a dot and lights green. A long press is a dash and lights red. Let go for a moment and the letter gets written down. Tap any letter on the board to hear its code.</p>
   </div>
-  <label class="lang" for="lang"><span data-t="lang">Language</span><select id="lang"></select></label>
+  <a class="btn" href="practice.html">Practice</a>
 </header>
 <noscript><p class="cta">This trainer needs JavaScript turned on.</p></noscript>
 <main>
-  <svg id="board" viewBox="0 0 600 620" role="group" data-ta="board" aria-label="Morse code tree">
+  <svg id="board" viewBox="0 0 600 620" role="group" aria-label="Morse code tree. Dots branch right from the antenna, dashes branch left. Each letter is a button that plays its code.">
     <defs>
       <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     </defs>
@@ -31,50 +31,48 @@
     <g id="tree"></g>
   </svg>
 
-  <section class="panel" data-ta="panel" aria-label="Key and decoded text">
+  <section class="panel" aria-label="Key and decoded text">
     <div class="readout">
-      <span class="cap" data-t="decoded">Decoded</span>
+      <span class="cap">Decoded</span>
       <output id="out" class="empty" aria-live="polite"></output>
       <div id="code" aria-hidden="true"></div>
     </div>
     <p id="status" role="status"></p>
     <div class="row">
-      <button id="del" type="button" data-t="del">Delete last letter</button>
-      <button id="space" type="button" data-t="space">Add a space</button>
-      <button id="clr" type="button" data-t="clr">Clear text</button>
+      <button id="del" type="button">Delete last letter</button>
+      <button id="space" type="button">Add a space</button>
+      <button id="clr" type="button">Clear text</button>
     </div>
-    <button id="key" type="button" aria-describedby="keyhelp" data-t="key">Hold to key</button>
+    <button id="key" type="button" aria-describedby="keyhelp">Hold to key</button>
     <div class="row">
-      <button id="dotB" type="button"><span aria-hidden="true">• </span><span data-t="dot">dot</span></button>
-      <button id="dashB" type="button"><span aria-hidden="true">– </span><span data-t="dash">dash</span></button>
-      <button id="endB" type="button" data-t="finish" hidden>End letter</button>
+      <button id="dotB" type="button"><span aria-hidden="true">• </span><span>dot</span></button>
+      <button id="dashB" type="button"><span aria-hidden="true">– </span><span>dash</span></button>
+      <button id="endB" type="button" hidden>End letter</button>
     </div>
     <div class="set">
-      <label for="speed"><span data-t="speed">Dash when held longer than</span><b id="speedV">220 ms</b></label>
+      <label for="speed"><span>Dash when held longer than</span><b id="speedV">220 ms</b></label>
       <input id="speed" type="range" min="120" max="500" step="10" value="220">
-      <label for="sound"><span data-t="sound">Sound (600 Hz tone)</span><input id="sound" type="checkbox" checked></label>
-      <label for="shortcuts"><span data-t="shortcuts">Keyboard shortcuts</span><input id="shortcuts" type="checkbox" checked></label>
-      <label for="manual"><span data-t="manual">Wait for me to end each letter</span><input id="manual" type="checkbox"></label>
+      <label for="sound"><span>Sound (600 Hz tone)</span><input id="sound" type="checkbox" checked></label>
+      <label for="shortcuts"><span>Keyboard shortcuts</span><input id="shortcuts" type="checkbox" checked></label>
+      <label for="manual"><span>Wait for me to end each letter</span><input id="manual" type="checkbox"></label>
     </div>
     <ul class="keys" id="keyhelp">
-      <li><span data-t="kbd">Keyboard</span>:</li>
-      <li><kbd data-t="kSpace">Space</kbd> <span data-t="kKey">Morse key</span></li>
-      <li><kbd>→</kbd> <span data-t="or">or</span> <kbd>.</kbd> <span data-t="dot">dot</span></li>
-      <li><kbd>←</kbd> <span data-t="or">or</span> <kbd>-</kbd> <span data-t="dash">dash</span></li>
-      <li><kbd>Enter</kbd> <span data-t="finish">End letter</span></li>
-      <li><kbd data-t="kBack">Backspace</kbd> <span data-t="kDel">delete</span></li>
+      <li><span>Keyboard</span>:</li>
+      <li><kbd>Space</kbd> <span>Morse key</span></li>
+      <li><kbd>→</kbd> <span>or</span> <kbd>.</kbd> <span>dot</span></li>
+      <li><kbd>←</kbd> <span>or</span> <kbd>-</kbd> <span>dash</span></li>
+      <li><kbd>Enter</kbd> <span>End letter</span></li>
+      <li><kbd>Backspace</kbd> <span>delete</span></li>
     </ul>
   </section>
 </main>
-<nav class="cta" aria-label="Practice"><a class="btn" href="practice.html" data-t="practiceBtn">Practice with real words</a></nav>
 <footer>
   <ul>
-    <li><a href="privacy.html" data-t="privacy">Privacy policy</a></li>
-    <li><a href="accessibility.html" data-t="a11y">Accessibility</a></li>
-    <li><a href="https://github.com/aerocreative/morsetool" data-t="source">Source on GitHub</a></li>
+    <li><a href="privacy.html">Privacy policy</a></li>
+    <li><a href="accessibility.html">Accessibility</a></li>
+    <li><a href="https://github.com/aerocreative/morsetool">Source on GitHub</a></li>
   </ul>
 </footer>
-<script src="i18n.js"></script>
 <script src="morse.js"></script>
 <script src="trainer.js"></script>
 </body>

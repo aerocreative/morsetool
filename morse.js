@@ -1,24 +1,20 @@
-// Shared Morse engine: board, key, tone, settings and language. Pages set hooks, then call Morse.init().
+// Shared Morse engine: board, key, tone and settings. Pages set hooks, then call Morse.init().
 {
-const I=window.MORSE_I18N, $=id=>document.getElementById(id), M={};
+const $=id=>document.getElementById(id), M={};
 window.Morse=M;
 
 // settings, remembered per browser when storage is allowed (values are checked, never trusted)
-const S={dashMs:220,sound:true,shortcuts:true,guide:true,manual:false,mode:'w',lang:null};
+const S={dashMs:220,sound:true,shortcuts:true,guide:true,manual:false,mode:'w'};
 try{
   const s=JSON.parse(localStorage.getItem('morseTree')||'{}'), d=Number(s.dashMs);
   if(d>=120&&d<=500)S.dashMs=d;
   for(const k of ['sound','shortcuts','guide','manual'])if(typeof s[k]==='boolean')S[k]=s[k];
   if(s.mode==='w'||s.mode==='p')S.mode=s.mode;
-  if(Object.hasOwn(I,s.lang))S.lang=s.lang;
 }catch(e){}
-if(!S.lang){
-  for(const l of navigator.languages||[navigator.language||'en']){const p=String(l).toLowerCase().split('-')[0];if(Object.hasOwn(I,p)){S.lang=p;break;}}
-  S.lang=S.lang||'en';
-}
 M.S=S;
 M.save=()=>{try{localStorage.setItem('morseTree',JSON.stringify(S))}catch(e){}};
-M.t=(k,v={})=>(I[S.lang][k]??I.en[k]).replace(/\{(\w+)\}/g,(m,n)=>v[n]??m);
+const EN={"empty": "Your letters show up here", "start": "Hold the key to start. Example: {l} is", "is": "{l} is", "bad": "Not a letter, try again:", "dot": "dot", "dash": "dash", "play": "Play {l}, {code}", "target": "Key this", "next": "Next letter: {l}", "done": "Correct! Next one coming up.", "wrong": "{l} isn't the next letter. Try again.", "score": "{n} done, {a}% right"};
+M.t=(k,v={})=>EN[k].replace(/\{(\w+)\}/g,(m,n)=>v[n]??m);
 
 const MORSE={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..'};
 // [letter, column, row, label side] laid out like the pocket board
@@ -166,22 +162,8 @@ async function play(c){
   await sleep(700);light('');M.show('');playing=false;
 }
 
-// language
-function applyLang(){
-  const L=I[S.lang];
-  document.documentElement.lang=S.lang;document.documentElement.dir=L.dir;
-  for(const el of document.querySelectorAll('[data-t]'))el.textContent=M.t(el.dataset.t);
-  for(const el of document.querySelectorAll('[data-ta]'))el.setAttribute('aria-label',M.t(el.dataset.ta));
-  document.title=M.t(document.body.dataset.title);
-  for(const n of nodes)n.setAttribute('aria-label',M.t('play',{l:BY_CODE[n.dataset.c],code:words(n.dataset.c)}));
-  M.onLang&&M.onLang();
-}
 
 M.init=()=>{
-  const sel=$('lang');
-  sel.innerHTML=Object.entries(I).map(([k,v])=>`<option value="${k}" lang="${k}">${v.name}</option>`).join('');
-  sel.value=S.lang;
-  sel.onchange=()=>{S.lang=sel.value;M.save();applyLang();};
   const sp=$('speed'), sv=$('speedV');
   sp.value=S.dashMs;sv.textContent=S.dashMs+' ms';
   sp.oninput=()=>{S.dashMs=+sp.value;sv.textContent=S.dashMs+' ms';M.save();};
@@ -190,6 +172,7 @@ M.init=()=>{
   endB.hidden=!S.manual;
   $('dotB').onclick=()=>tap('.');$('dashB').onclick=()=>tap('-');
   endB.onclick=()=>{clearTimeout(letterT);commit();};
-  applyLang();
+  for(const n of nodes)n.setAttribute('aria-label',M.t('play',{l:BY_CODE[n.dataset.c],code:words(n.dataset.c)}));
+  M.onStart&&M.onStart();
 };
 }

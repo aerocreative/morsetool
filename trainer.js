@@ -12,7 +12,7 @@ M.onLetter=(l,c)=>{
 };
 M.onGap=addSpace;
 M.onDelete=()=>{text=text.slice(0,-1);render();M.say('');};
-M.onLang=()=>{render();M.say('');};
+M.onStart=render;
 
 $('del').onclick=()=>{if(M.code())M.clearCode();else M.onDelete();};
 $('space').onclick=addSpace;
