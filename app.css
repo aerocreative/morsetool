@@ -109,3 +109,29 @@ footer a{color:var(--ink);display:inline-block;padding:10px 0}
 .doc p,.doc li{margin:0 0 10px}
 .doc a{color:var(--ink)}
 .doc .date{color:var(--soft);margin-bottom:24px}
+
+/* practice page: settings fold away, and on a phone the working parts fit one screen */
+.settings summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.settings[open] summary{margin-bottom:4px}
+.intro-m{display:none;margin:0;color:var(--soft)}
+.cap.top{display:flex;justify-content:space-between;gap:12px}
+.target #score{color:#c4c0b4;font-size:14px}
+@media(max-width:600px){
+  .prac header{padding-top:10px;align-items:center;flex-wrap:nowrap}
+  .prac header>div{flex:1 1 auto}
+  .prac h1{font-size:26px;margin:0}
+  .prac header .intro{display:none}
+  .prac .intro-m{display:block}
+  .prac header .btn{min-height:44px;padding:0 16px;font-size:16px}
+  .prac main{padding-top:10px;padding-bottom:12px;gap:10px}
+  .prac .panel{gap:8px}
+  .prac .target{padding:8px 12px}
+  .prac #word{font-size:28px}
+  .prac #code{height:24px;font-size:22px}
+  .prac #status,.prac #hint{font-size:15px;min-height:1.4em}
+  .prac #key{height:72px}
+  .prac .row{flex-wrap:nowrap}
+  .prac .row button{flex:1;padding:0 8px}
+  .prac #board{width:min(100%,35svh)}
+  .prac[data-mode=p] #board{width:min(100%,31svh)}
+}

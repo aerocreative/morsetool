@@ -10,33 +10,31 @@
 <meta name="claude:search" content="A Morse code practice page. A word or group of words appears and you key it one letter at a time with a hold-to-key button; each correct letter turns green and an accuracy score keeps count. A letter-tree guide can be shown or hidden. Words come from Monkeytype's open English word list. Like a typing tutor for Morse.">
 <link rel="stylesheet" href="app.css">
 </head>
-<body>
+<body class="prac">
 <header>
   <div>
     <h1>Morse practice</h1>
-    <p>Key the word shown, one letter at a time. The words come from the open word lists of Monkeytype, a typing practice site.</p>
+    <p class="intro">Key the word shown, one letter at a time. The words come from the open word lists of Monkeytype, a typing practice site.</p>
   </div>
+  <a class="btn" href="./">Trainer</a>
 </header>
 <noscript><p class="cta">This page needs JavaScript turned on.</p></noscript>
 <main>
   <section class="panel" aria-label="Key and decoded text">
     <div class="target">
-      <span class="cap">Key this</span>
+      <div class="cap top"><span>Key this</span><span id="score"></span></div>
       <div id="word" aria-hidden="true"></div>
       <div id="code" aria-hidden="true"></div>
     </div>
     <p id="status" role="status"></p>
     <p id="hint"></p>
-    <div class="row">
-      <button id="skip" type="button">Skip</button>
-    </div>
     <button id="key" type="button" aria-describedby="keyhelp">Hold to key</button>
     <div class="row">
       <button id="dotB" type="button"><span aria-hidden="true">• </span><span>dot</span></button>
       <button id="dashB" type="button"><span aria-hidden="true">– </span><span>dash</span></button>
       <button id="endB" type="button" hidden>End letter</button>
+      <button id="skip" type="button">Skip</button>
     </div>
-    <p id="score"></p>
   </section>
 
   <svg id="board" viewBox="0 0 600 620" role="group" aria-label="Morse code tree. Dots branch right from the antenna, dashes branch left. Each letter is a button that plays its code.">
@@ -49,7 +47,9 @@
     <g id="tree"></g>
   </svg>
 </main>
-<section class="settings" aria-label="Settings">
+<details class="settings">
+  <summary>Settings and help</summary>
+  <p class="intro-m">Key the word shown, one letter at a time. The words come from the open word lists of Monkeytype, a typing practice site.</p>
     <div class="set">
       <label for="guide"><span>Show the guide</span><input id="guide" type="checkbox" checked aria-controls="board hint"></label>
       <fieldset class="modes">
@@ -70,8 +70,7 @@
       <li><kbd>←</kbd> <span>or</span> <kbd>-</kbd> <span>dash</span></li>
       <li><kbd>Enter</kbd> <span>End letter</span></li>
     </ul>
-</section>
-<nav class="cta" aria-label="Trainer"><a class="btn" href="./">Back to the trainer</a></nav>
+</details>
 <footer>
   <ul>
     <li><a href="https://github.com/monkeytypegame/monkeytype">Word lists from Monkeytype (GPL-3.0)</a></li>

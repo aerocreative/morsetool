@@ -26,6 +26,7 @@ function renderWord(){
 function score(){$('score').textContent=tries?M.t('score',{n:doneN,a:Math.round(hits/tries*100)}):'';}
 function newWord(){
   clearTimeout(next);
+  document.body.dataset.mode=M.S.mode;  // lets CSS make room for two-line word groups
   target=pick();pos=0;skipGaps();M.clearCode();renderWord();
   M.say(M.t('target')+': '+target);
 }
