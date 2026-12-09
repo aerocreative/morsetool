@@ -28,7 +28,8 @@ function newWord(){
   clearTimeout(next);
   document.body.dataset.mode=M.S.mode;  // lets CSS make room for two-line word groups
   target=pick();pos=0;skipGaps();M.clearCode();renderWord();
-  M.say(M.t('target')+': '+target);
+  // the card already shows the word; screen readers hear it here
+  M.say('');const a=document.createElement('span');a.className='sr';a.textContent=M.t('target')+': '+target;$('status').append(a);
 }
 
 M.onLetter=(l,c)=>{

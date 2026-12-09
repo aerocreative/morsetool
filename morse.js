@@ -106,9 +106,10 @@ function commit(){
   if(!S.manual)wordT=setTimeout(()=>M.onGap&&M.onGap(),S.dashMs*5);
 }
 // tap input for people who can't hold a key: one tap is one symbol
+let tapT;
 function tap(s){
   if(playing)return;
-  toneOn();setTimeout(toneOff,s==='.'?S.dashMs/2:S.dashMs*1.5);
+  toneOn();clearTimeout(tapT);tapT=setTimeout(toneOff,s==='.'?S.dashMs/2:S.dashMs*1.5);
   addSym(s);
 }
 // some browsers split one long hold into release+press pairs (iOS long-press gestures,
@@ -130,11 +131,19 @@ key.addEventListener('pointerup',release);
 key.addEventListener('pointercancel',release);
 key.addEventListener('contextmenu',e=>e.preventDefault());
 
+// remember whether focus arrived by pointer or by keyboard (Chrome's :focus-visible flips on any key press)
+let ptr=false, ptrFocus=false;
+document.addEventListener('pointerdown',()=>{ptr=true},true);
+document.addEventListener('keydown',()=>{ptr=false},true);
+document.addEventListener('focusin',()=>{ptrFocus=ptr},true);
 document.addEventListener('keydown',e=>{
   const t=e.target instanceof Element?e.target:document.body;
   const n=t.closest('.n');
   if(n){if(e.key==='Enter'||e.code==='Space'){e.preventDefault();play(n.dataset.c);}return;}
-  if(t!==key&&t.closest('input,select,button,a,summary'))return;  // native controls keep their keys
+  // native controls keep their keys when reached with Tab; after a mouse click or tap,
+  // Space keys Morse instead of pressing that button again
+  const el=t.closest('input,select,button,a,summary');
+  if(el&&el!==key&&(el.matches('select,input[type=range]')||!ptrFocus))return;
   if(e.code==='Space'){
     if(!S.shortcuts&&t!==key)return;
     e.preventDefault();if(!e.repeat)press();return;

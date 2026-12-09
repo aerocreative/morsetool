@@ -2,7 +2,7 @@
    IDEA the pocket PCB card: black soldermask, pale silkscreen, green and red SMD LEDs
    PICTURE the tree board itself, lit along the path you key
    COLOUR board black #121513, silkscreen #e6e1d3, dot LED #4dff6a, dash LED #ff3b30; page white / near-black
-   TYPE system sans, like the silkscreen lettering (no web fonts, works offline, covers every script)
+   TYPE system sans, like the silkscreen lettering (no web fonts, so it works offline)
    LAYOUT laptop: board beside the key panel. phone: title, board, key */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0d0c);--ink:light-dark(#141714,#ecebe5);--soft:light-dark(#4b524c,#a9ada6);--line:light-dark(#858c86,#6f766f);--panel:light-dark(#f3f4f1,#151916);--led:#4dff6a;--dash:#ff3b30;--warn:#ffb020;--ledInk:light-dark(#0b7a22,#4dff6a)}
 *{box-sizing:border-box;min-width:0}
@@ -25,7 +25,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
 
 /* board */
-#board{width:100%;height:auto;display:block;max-width:600px;margin:0 auto;direction:ltr;filter:drop-shadow(0 10px 18px rgba(0,0,0,.25))}
+#board{width:100%;height:auto;display:block;max-width:600px;margin:0 auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.25))}
 .edge{stroke:#e6e1d3;stroke-width:3.5;transition:stroke .08s}
 .edge.on{stroke:var(--led)}
 .edge.on.dash{stroke:var(--dash)}
@@ -46,14 +46,13 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp
 .panel{display:grid;gap:16px}
 .readout{background:#121513;color:#e6e1d3;border-radius:14px;padding:14px 16px;border:3px solid #b8b2a2}
 .readout .cap{display:block;color:#c4c0b4;font-size:14px}
-#out{display:block;font-size:clamp(26px,4vw,34px);font-weight:600;letter-spacing:.06em;min-height:1.4em;overflow-wrap:anywhere;white-space:pre-wrap;direction:ltr;text-align:start}
-#out.empty{color:#9a9f97;font-size:18px;letter-spacing:0;font-weight:400;direction:inherit}
-#code{font-size:30px;line-height:1;height:34px;color:var(--led);letter-spacing:.15em;font-weight:700;direction:ltr;text-align:start}
+#out{display:block;font-size:clamp(26px,4vw,34px);font-weight:600;letter-spacing:.06em;min-height:1.4em;overflow-wrap:anywhere;white-space:pre-wrap}
+#out.empty{color:#9a9f97;font-size:18px;letter-spacing:0;font-weight:400}
+#code{font-size:30px;line-height:1;height:34px;color:var(--led);letter-spacing:.15em;font-weight:700}
 #code .d{color:var(--dash)}
 #status{min-height:1.5em;color:var(--soft);margin:0}
 #status.err{color:var(--ink);font-weight:600}
-.sym{unicode-bidi:isolate;direction:ltr;display:inline-block;margin-inline-start:.35em}
-#speedV{unicode-bidi:isolate;direction:ltr}
+.sym{display:inline-block;margin-inline-start:.35em}
 .settings{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) 24px;display:grid;gap:12px}
 #key{height:140px;border-radius:18px;border:3px solid #b8b2a2;background:#2a302c;color:#e6e1d3;font-size:20px;font-weight:600;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 -8px 0 rgba(0,0,0,.35)}
 #key:hover{background:#333a35}
@@ -63,7 +62,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp
 .row button:hover{border-color:var(--soft)}
 .row button:active{transform:translateY(1px)}
 .set{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:10px;margin:0}
-.set label,.set .line{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;min-height:44px}
+.set label{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;min-height:44px}
 .set input[type=range]{width:100%;accent-color:var(--ledInk);min-height:44px}
 .set input[type=checkbox],.set input[type=radio]{width:22px;height:22px;accent-color:var(--ledInk);margin:0}
 .set legend{font-weight:600;padding:0 4px}
@@ -73,7 +72,7 @@ kbd{font:inherit;font-size:13px;border:1px solid var(--line);border-bottom-width
 /* practice */
 .target{background:#121513;color:#e6e1d3;border-radius:14px;padding:16px;border:3px solid #b8b2a2}
 .target .cap{display:block;color:#c4c0b4;font-size:14px}
-#word{display:flex;flex-wrap:wrap;gap:2px 4px;font-size:clamp(34px,6vw,52px);font-weight:700;letter-spacing:.04em;direction:ltr;min-height:1.3em}
+#word{display:flex;flex-wrap:wrap;gap:2px 4px;font-size:clamp(34px,6vw,52px);font-weight:700;letter-spacing:.04em;min-height:1.3em}
 #word span{padding:0 2px;border-bottom:4px solid transparent}
 #word .ok{color:var(--led);border-bottom-color:var(--led)}
 #word .cur{border-bottom-color:#e6e1d3}
@@ -81,14 +80,13 @@ kbd{font:inherit;font-size:13px;border:1px solid var(--line);border-bottom-width
 #hint{margin:0;font-weight:600}
 .modes{border:1.5px solid var(--line);border-radius:10px;padding:4px 12px 8px;margin:0}
 main:has(#board[hidden]){grid-template-columns:minmax(0,1fr);max-width:760px}
-#score,.note{margin:0;color:var(--soft);font-size:15px}
+#score{margin:0;color:var(--soft);font-size:15px}
 
 /* bottom */
 .cta{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) 24px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:14px;border:3px solid #b8b2a2;background:#2a302c;color:#e6e1d3;font-weight:600;font-size:18px;text-decoration:none;box-shadow:inset 0 -4px 0 rgba(0,0,0,.35)}
 .btn:hover{background:#333a35}
 .btn:active{box-shadow:inset 0 2px 0 rgba(0,0,0,.4)}
-.cta .btn{display:flex}
 footer{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) 32px;color:var(--soft);font-size:14px}
 footer ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 20px}
 footer a{color:var(--ink);display:inline-block;padding:10px 0}
@@ -132,6 +130,9 @@ footer a{color:var(--ink);display:inline-block;padding:10px 0}
   .prac #key{height:72px}
   .prac .row{flex-wrap:nowrap}
   .prac .row button{flex:1;padding:0 8px}
-  .prac #board{width:min(100%,35svh)}
-  .prac[data-mode=p] #board{width:min(100%,31svh)}
+  /* 212px keeps letters 24px apart (WCAG 2.5.8); word groups trim the key and word to make room */
+  .prac #board{width:clamp(212px,35svh,100%)}
+  .prac[data-mode=p] #board{width:clamp(212px,31svh,100%)}
+  .prac[data-mode=p] #key{height:64px}
+  .prac[data-mode=p] #word{font-size:24px}
 }
