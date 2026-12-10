@@ -14,6 +14,10 @@ Space is the key. Right arrow or `.` adds a dot, Left arrow or `-` adds a dash, 
 
 The site collects nothing and makes no outside requests. See [privacy.html](privacy.html) and [accessibility.html](accessibility.html).
 
+## iPhone and iPad app
+
+The `ios` folder builds the same trainer as a native app. See [ios/README.md](ios/README.md).
+
 ## Offline use
 
 Download the repository as a ZIP from GitHub, unzip it and open `index.html`.

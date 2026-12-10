@@ -1,0 +1,33 @@
+name: iOS build
+on:
+  push:
+    paths: ['ios/**', '*.html', '*.js', '*.css', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate the Xcode project
+        run: brew install xcodegen && cd ios && xcodegen generate
+      - name: Build for the iPhone simulator
+        run: |
+          cd ios
+          xcodebuild -project MorseTree.xcodeproj -scheme MorseTree -sdk iphonesimulator \
+            -configuration Debug -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -n 40
+          test -f build/Build/Products/Debug-iphonesimulator/MorseTree.app/web/index.html
+      - name: Run in a simulator and take a screenshot
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" ios/build/Build/Products/Debug-iphonesimulator/MorseTree.app
+          xcrun simctl launch "$UDID" net.aerocreative.morsetree
+          sleep 10
+          xcrun simctl io "$UDID" screenshot screenshot.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simulator-screenshot
+          path: screenshot.png

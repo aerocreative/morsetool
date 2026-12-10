@@ -89,8 +89,11 @@ function toneOff(){if(osc&&ac){const o=osc,g=gain;g.gain.setTargetAtTime(0,ac.cu
 let code='', t0=0, down=false, letterT, wordT, playing=false, pend=null;
 M.code=()=>code;
 M.clearCode=()=>{code='';clearTimeout(letterT);M.show('');light('');};
+// in the iPhone app, each symbol also gives a haptic tap (this does nothing on the website)
+const buzz=s=>{try{window.webkit.messageHandlers.haptic.postMessage(s)}catch(e){}};
 function addSym(s){
   if(playing)return;
+  buzz(s);
   clearTimeout(letterT);clearTimeout(wordT);
   code+=s;
   light(code,!Object.keys(BY_CODE).some(c=>c.startsWith(code)));

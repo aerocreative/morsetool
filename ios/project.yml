@@ -1,0 +1,52 @@
+# Generates MorseTree.xcodeproj on a Mac: brew install xcodegen && xcodegen generate
+name: MorseTree
+options:
+  bundleIdPrefix: net.aerocreative
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+targets:
+  MorseTree:
+    type: application
+    platform: iOS
+    sources:
+      - path: MorseTree
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: net.aerocreative.morsetree
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""  # pick your team in Xcode under Signing & Capabilities
+        ENABLE_USER_SCRIPT_SANDBOXING: NO  # the copy step below reads the website files
+    info:
+      path: MorseTree/Info.plist
+      properties:
+        CFBundleDisplayName: Morse Tree
+        LSRequiresIPhoneOS: true
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    postCompileScripts:
+      # the app ships the same files as the website, so site updates reach the app on the next build
+      - name: Copy website files
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          DEST="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/web"
+          rm -rf "$DEST"
+          mkdir -p "$DEST"
+          cd "${SRCROOT}/.."
+          cp index.html practice.html privacy.html accessibility.html app.css morse.js trainer.js practice.js words.js "$DEST/"
