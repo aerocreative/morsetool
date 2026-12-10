@@ -27,6 +27,37 @@ jobs:
           xcrun simctl launch "$UDID" net.aerocreative.morsetree
           sleep 10
           xcrun simctl io "$UDID" screenshot screenshot.png
+      - name: Check the trainer rendered (board color on screen)
+        shell: python3 {0}
+        run: |
+          import zlib, struct
+          d = open("screenshot.png", "rb").read()
+          w, h, depth, ctype = struct.unpack(">IIBB", d[16:26])
+          i, idat = 8, b""
+          while i < len(d):
+              n = struct.unpack(">I", d[i:i+4])[0]; t = d[i+4:i+8]
+              if t == b"IDAT": idat += d[i+8:i+8+n]
+              i += 12 + n
+          raw = zlib.decompress(idat); bpp = 4 if ctype == 6 else 3; stride = w * bpp
+          prev = bytearray(stride); board = 0; pos = 0
+          for y in range(h):
+              f = raw[pos]; line = bytearray(raw[pos+1:pos+1+stride]); pos += 1 + stride
+              for x in range(stride):
+                  a = line[x-bpp] if x >= bpp else 0; b = prev[x]; c = prev[x-bpp] if x >= bpp else 0
+                  if f == 1: line[x] = (line[x] + a) & 255
+                  elif f == 2: line[x] = (line[x] + b) & 255
+                  elif f == 3: line[x] = (line[x] + (a + b) // 2) & 255
+                  elif f == 4:
+                      pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
+                      line[x] = (line[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+              if y % 2 == 0:
+                  for x in range(0, stride, bpp * 2):
+                      r, g, bl = line[x:x+3]
+                      if abs(r - 0x12) < 8 and abs(g - 0x15) < 8 and abs(bl - 0x13) < 8: board += 1
+              prev = line
+          share = board / ((h // 2) * (w // 2)) * 100
+          print(f"::notice title=Simulator check::{w}x{h} screenshot, board color covers {share:.1f}% of the screen")
+          assert share > 8, "the trainer board did not render"
       - uses: actions/upload-artifact@v4
         with:
           name: simulator-screenshot
